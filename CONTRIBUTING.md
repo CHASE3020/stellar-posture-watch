@@ -66,14 +66,21 @@ says why in one line.
 ## Checks
 
 ```bash
-python3 scripts/check_action.py
+python3 scripts/check_action.py  # action.yml input bindings and pinned actions
 python3 -m unittest discover -s tests -t tests
 ruff check . && ruff format --check .
 mypy
 scripts/check_roadmap_touched.sh origin/main
 python3 scripts/roadmap_progress.py --check ROADMAP.md
-python3 scripts/sync_readme.py --check
+python3 scripts/sync_readme.py --check  # README metrics and badge data agree with the tree
 ```
+
+The first and last commands match the two gate steps a contributor cannot see from the
+workflow files alone: `ci.yml` runs `check_action.py` before the suite, and `roadmap-check.yml`
+runs `sync_readme.py --check` as its own step. Both fail a pull request, so they belong in the
+list a contributor runs before pushing. `tests/test_contributing_gates.py` extracts this block,
+reads every workflow `run:` command that invokes a script under `scripts/`, and fails when one
+is missing or when a workflow gains a new one.
 
 `ruff` and `mypy` are pinned in `requirements-dev.txt`, the file CI installs from, so a local
 run and a hosted run use the same two versions. `mypy` reads its target list from

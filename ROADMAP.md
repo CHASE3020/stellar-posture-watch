@@ -15,7 +15,7 @@ G4 are closed below, on the runs and on the reading of the body against the repo
 and 3.4 did not close it: one maintainer wrote both callers. Every claim here names the run or
 the file it was read from.
 
-Last updated: 2026-12-22T16:16Z (merge main for PR #290)
+Last updated: 2026-12-22T23:36Z (add CONTRIBUTING gate guard for #148)
 rather than three, because a contributor who picked up two of them learned no format at all. The
 organization's `ISSUE_CONTRACT.md` in `posture-sec/.github` defines PI-1: a marker line naming the
 repository, the roadmap row, the kind and the wave tier, then nine numbered sections in the order a
@@ -1298,6 +1298,8 @@ Original scope for **9.6** (completed below): The Scorecard gaps this repository
 
 - [x] **9.139** Document the nonzero exits where the operator reads them. Done-when: `ARCHITECTURE.md` section 7 carries one row per exit code `action.yml` declares; `tests/test_docs_exit_codes.py` checks the code set, that every named script exists, and that code 0 has no failure words. **Issue:** #122.
 
+- [x] **9.172** Hold the `CONTRIBUTING.md` checks block to every workflow script gate. Done-when: the block lists `python3 scripts/check_action.py` and `python3 scripts/sync_readme.py --check`, each with a one-line reason, beside the five existing commands; `tests/test_contributing_gates.py` extracts the bash block, reads every `run:` command in `.github/workflows/*.yml` that invokes a path under `scripts/`, and fails when either command is deleted or a workflow gains a new `scripts/` invocation. **Issue:** #148.
+
 ## 6. Gates
 
 - [x] **G1** CI green on `main`: `ci / python` passing on the merged commit, and
@@ -1363,7 +1365,7 @@ Original scope for **9.6** (completed below): The Scorecard gaps this repository
 | 1 | The action | 11 | 11 | 100% |
 | 2 | Public shape | 12 | 13 | 92% |
 | 3 | Real use | 8 | 8 | 100% |
-| 9 (backlog) | Backlog, not scheduled | 170 | 170 | 100% |
+| 9 (backlog) | Backlog, not scheduled | 171 | 171 | 100% |
 | **All phases** | **Readiness total** | **38** | **39** | **97%** |
 | Gates | G1 to G5 | 4 | 5 | 80% |
 <!-- PROGRESS:END -->
@@ -1372,6 +1374,7 @@ Original scope for **9.6** (completed below): The Scorecard gaps this repository
 
 | Date (UTC) | Change | Tasks |
 | --- | --- | --- |
+| 2026-12-22T23:36Z | Close #148: add one-line reasons for `python3 scripts/check_action.py` and `python3 scripts/sync_readme.py --check` to the `CONTRIBUTING.md` checks block, and add `tests/test_contributing_gates.py` to compare the block against every workflow `run:` command that invokes a path under `scripts/`. Regenerate progress and README metrics. | 9.172 |
 | 2026-12-22T16:13Z | Close #138-#141: add `tests/test_site_spec_table.py` and correct the site `config` default to `.posture/gauge.toml`; require a changelog row in `scripts/check_roadmap_touched.sh` when a task checkbox moves; add the `SECURITY.md` in-scope claims matrix and count; add `tests/test_contract_table.py` for the `ARCHITECTURE.md` contract table; regenerate progress and README metrics. | 9.164, 9.165, 9.166, 9.167 |
 | 2026-12-22T16:11Z | Add focused boundary and representative unit tests for `check_action.step_env_names` (#202), proving an `env:` mapping stops at its next non-env line and collects input references from representative mappings. No production code, escaping, or hidden state comment changes; regenerate the progress table and README metrics. | 9.163 |
 | 2026-12-22T16:08Z | Add focused boundary and representative unit tests for `check_action.step_spans` (#201), proving a new `name:` or `uses:` item ends the previous step and a representative body remains intact through end of input. No production code, escaping, or hidden state comment changes; regenerate the progress table and README metrics. | 9.162 |

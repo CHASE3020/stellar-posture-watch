@@ -121,6 +121,7 @@ EXPECTED_ISSUES: frozenset[int] = frozenset(
         143,
         144,
         145,
+        148,
         150,
         151,
         152,
