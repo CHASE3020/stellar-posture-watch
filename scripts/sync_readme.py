@@ -89,8 +89,10 @@ def generate_metrics_table(
         "| Indicator | Value | Source |\n"
         "|---|---|---|\n"
         f"| Unit & Action Tests | **{test_count} passing** | `python -m unittest` |\n"
-        f"| Supported Findings | **{rule_count} active rules** (`acct-*`, `flag-*`) | `action.yml` |\n"
-        f"| Runtime Footprint | **{dependency_count} external dependencies** | Python standard library |\n"
+        f"| Supported Findings | **{rule_count} active rules** "
+        f"(`acct-*`, `flag-*`) | `action.yml` |\n"
+        f"| Runtime Footprint | **{dependency_count} external dependencies** "
+        f"| Python standard library |\n"
         "| State Tracking | **Idempotent issue marker** | `<!-- posture-watch:v1:state -->` |\n"
         f"{METRICS_END}"
     )
@@ -130,7 +132,9 @@ def sync(*, check: bool = False) -> bool:
 
     badges = {
         DATA_DIR / "badge-tests.json": build_badge_json("tests", f"{test_count} passed", "38bdf8"),
-        DATA_DIR / "badge-rules.json": build_badge_json("rules", f"{rule_count} verified", "8b5cf6"),
+        DATA_DIR / "badge-rules.json": build_badge_json(
+            "rules", f"{rule_count} verified", "8b5cf6"
+        ),
         DATA_DIR / "badge-status.json": build_badge_json(
             "posture watch", "functional alpha", "10b981"
         ),

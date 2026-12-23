@@ -135,7 +135,8 @@ class TestExampleParity(unittest.TestCase):
             ),
             {
                 "actions/checkout": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
-                "posture-sec/stellar-posture-watch": "posture-sec/stellar-posture-watch@REPLACE-WITH-A-SHA-YOU-READ",
+                "posture-sec/stellar-posture-watch": "posture-sec/stellar-posture-watch@"
+                "REPLACE-WITH-A-SHA-YOU-READ",
             },
         )
 
