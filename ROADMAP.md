@@ -15,7 +15,7 @@ G4 are closed below, on the runs and on the reading of the body against the repo
 and 3.4 did not close it: one maintainer wrote both callers. Every claim here names the run or
 the file it was read from.
 
-Last updated: 2026-12-22T12:00Z (add roadmap rows 9.144-9.146 for issues #149 README/example parity, #147 site Gauge default sha, and #146 sync_readme rule and dependency counts; regenerate progress table)
+Last updated: 2026-12-22T23:36Z (add CONTRIBUTING gate guard for #148)
 rather than three, because a contributor who picked up two of them learned no format at all. The
 organization's `ISSUE_CONTRACT.md` in `posture-sec/.github` defines PI-1: a marker line naming the
 repository, the roadmap row, the kind and the wave tier, then nine numbered sections in the order a
@@ -1132,6 +1132,150 @@ Original scope for **9.6** (completed below): The Scorecard gaps this repository
   URLs and `mailto:`, resolves relative files and GitHub-style heading fragments, reports
   source file, line and target, and proves it fails on a temporary copy with one heading
   renamed. **Issue:** #137.
+- [x] **9.156** Pin-check every third-party `uses:` outside `action.yml`. Done-when:
+  `tests/test_workflow_pins.py` walks every `*.yml` under `.github/workflows` plus
+  `example/workflow.yml`, records each reference with its path and line, exempts `./`,
+  `docker://` and the example placeholder as an asserted list, refuses a short sha or a
+  pinned action without a `# release comment` with `path:line`, and proves both mutations.
+  No workflow pin changed. **Issue:** #110.
+- [x] **9.157** Key the watch concurrency group by tracking title. Done-when:
+  `.github/workflows/watch.yml` declares a `workflow_dispatch` `title` input defaulting to
+  `Account posture watch`, uses `${{ inputs.title || 'Account posture watch' }}` in both
+  `concurrency.group` (after the `account-posture-watch-` prefix) and `title:`, keeps
+  `cancel-in-progress: false`, and `tests/test_watch_concurrency_group.py` proves the group
+  ends with the title token and the action and write bindings cannot diverge. **Issue:** #104.
+- [x] **9.158** Pin the action's output names and step bindings. Done-when:
+  `tests/test_action_outputs_contract.py` reads `action.yml` as lines, pins the four core
+  outputs `exit-code` (step `gauge`), `changed` (step `write`), `issue-number` (step `write`)
+  and `report-path` (step `gauge`), also holds the shipped `sarif-path` output (step
+  `render`) so the declared set stays exact, names the output and expected step on failure,
+  and proves a rename, removal and a `changed` repointed from `write` to `gauge` fail.
+  Descriptions are not validated and no product file changed. **Issue:** #106.
+- [x] **9.159** Pin the sync state marker prefix and body limit. Done-when:
+  `tests/test_sync_state_contract.py` pins `BODY_LIMIT == 65_536` and
+  `MARKER_PREFIX == "<!-- posture-watch:state v1 "` as migration boundaries, covers
+  `fit_body` at exactly the limit (returned unchanged with zero), one character over with a
+  findings table (at or under the limit, positive count and truncation row), and over the
+  limit without the findings header (negative count). No product change. **Issue:** #108.
+
+- [x] **9.144** Pin `INPUT_REF` boundary behaviour in `scripts/check_action.py:24`. Done-when:
+  `tests/test_scripts_check_actionpy_input_ref.py` pins the smallest dotted reference, the
+  optional whitespace inside the expression and inside the brackets, both quote styles, the
+  captured name character class, the two-group `findall` contract `input_refs` reads,
+  rejection of a missing or non-conforming name, of an unquoted bracket, of a space between the
+  context and the selector and of other contexts, anchoring and the `search` behaviour the
+  production reader depends on, plus every input reference in the shipped `action.yml`.
+  Production code, renderer escaping and the hidden state comment are unchanged. **Issue:** #187.
+- [x] **9.145** Pin `STEP_ID` boundary behaviour in `scripts/check_action.py:27`. Done-when:
+  `tests/test_scripts_check_actionpy_step_id.py` pins the captured id, the exact six-character
+  indent boundary on both sides, the whitespace character class, optional whitespace after the
+  colon, trailing whitespace, the name character class, the whitespace-runs-to-newline edge,
+  rejection of an empty, mixed-case or commented id and of lookalike keys, anchoring, flags and
+  the trailing whitespace run that `\s*$` absorbs up to a full match, plus the shipped
+  `action.yml` step ids. Production code, renderer escaping and the hidden state comment are
+  unchanged. **Issue:** #188.
+- [x] **9.146** Pin `STEP_START` boundary behaviour in `scripts/check_action.py:28`. Done-when:
+  `tests/test_scripts_check_actionpy_step_start.py` pins both step openers, the exact
+  four-character indent boundary on both sides, the whitespace character class, text after the
+  colon, rejection of other list-item keys, longer lookalike keys, a space before the colon and
+  casing, the anchoring that makes `search` unable to start a step on a later line, and every
+  `- name:` / `- uses:` line in the shipped `action.yml` plus the six-space keys that must not
+  start a step. Production code, renderer escaping and the hidden state comment are unchanged.
+  **Issue:** #189.
+- [x] **9.147** Pin `RUN_ANY` boundary behaviour in `scripts/check_action.py:29`. Done-when:
+  `tests/test_scripts_check_actionpy_run_any.py` pins the one-whitespace minimum, the required
+  indent, every whitespace kind and depth, all three `run:` forms the `shell:` gate must see,
+  the empty capture group, rejection of a column-zero key, lookalike keys, casing, comments and
+  a dash prefix, anchoring and the `match`/`fullmatch` difference, plus the shipped
+  `action.yml` run lines. Production code, renderer escaping and the hidden state comment are
+  unchanged. **Issue:** #190.
+- [x] **9.148** Pin `RUN_BLOCK` boundary behaviour in `scripts/check_action.py:30`. Done-when:
+  `tests/test_scripts_check_actionpy_run_block.py` pins the captured indentation, leading
+  whitespace, whitespace after the colon, chomping and indent indicators and suffix tolerance,
+  rejection of unindented, folded, inline and lookalike keys, anchoring and the
+  `match`/`fullmatch` difference. Production code, escaping and the hidden state comment are
+  unchanged. **Issue:** #191.
+- [x] **9.149** Pin `RUN_INLINE` boundary behaviour in `scripts/check_action.py:31`. Done-when:
+  `tests/test_scripts_check_actionpy_run_inline.py` pins the captured command, leading
+  indentation, whitespace handling after the colon, punctuation and expression values,
+  block-marker overlap, rejection of blank, unindented, multiline and lookalike keys,
+  anchoring and the trailing-newline difference between `match` and `fullmatch`. Production
+  code, escaping and the hidden state comment are unchanged. **Issue:** #192.
+- [x] **9.150** Pin `SHELL_KEY` boundary behaviour in `scripts/check_action.py:32`. Done-when:
+  `tests/test_scripts_check_actionpy_shell_key.py` pins the required leading indentation,
+  optional or repeated whitespace after the colon, single-character value detection, rejection
+  of unindented, blank and lookalike keys, anchoring, flags and the `match`/`fullmatch`
+  difference. Production code, escaping and the hidden state comment are unchanged.
+  **Issue:** #193.
+- [x] **9.151** Pin `USING_KEY` boundary behaviour in `scripts/check_action.py:33`. Done-when:
+  `tests/test_scripts_check_actionpy_using_key.py` pins the captured value token, leading
+  indentation, whitespace handling after the colon, multi-token and suffix behaviour,
+  rejection of blank, unindented and lookalike keys, anchoring, flags and the trailing-newline
+  difference between `match` and `fullmatch`. Production code, escaping and the hidden state
+  comment are unchanged. **Issue:** #194.
+- [x] **9.152** Pin `KEY_START` boundary behaviour in `scripts/check_action.py:34`. Done-when:
+  `tests/test_scripts_check_actionpy_key_start.py` pins the key boundary on both sides,
+  leading whitespace, allowed identifier characters, rejection of leading digits, hyphens
+  and dots, anchoring and the trailing-newline difference between `match` and `fullmatch`.
+  Production code, escaping and the hidden state comment are unchanged. **Issue:** #195.
+- [x] **9.153** Pin `LIST_START` boundary behaviour in `scripts/check_action.py:35`. Done-when:
+  `tests/test_scripts_check_actionpy_list_start.py` pins the list item boundary on both
+  sides, leading whitespace, the required trailing space, anchoring and the trailing-newline
+  difference between `match` and `fullmatch`. Production code, escaping and the hidden state
+  comment are unchanged. **Issue:** #196.
+- [x] **9.154** Pin `input_names` boundary behaviour in `scripts/check_action.py:38`. Done-when:
+  `tests/test_scripts_check_actionpy_input_names.py` pins empty and missing inputs blocks,
+  description collection, block termination by indentation, and name and indentation
+  boundaries. Production code, escaping and the hidden state comment are unchanged.
+  **Issue:** #197.
+- [x] **9.155** Pin `input_refs` boundary behaviour in `scripts/check_action.py:60`. Done-when:
+  `tests/test_scripts_check_actionpy_input_refs.py` pins dot and bracket spellings, multiple
+  references, name boundaries and malformed brackets. Production code, escaping and the
+  hidden state comment are unchanged. **Issue:** #198.
+- [x] **9.160** Pin `ends_body` boundary behaviour in `scripts/check_action.py:72`. Done-when:
+  `tests/test_scripts_check_actionpy_ends_body.py` calls `ends_body()` with same-level YAML
+  key/list boundaries and with a representative more-indented shell line, asserting the
+  returned boundary booleans. Production code, escaping, and the hidden state comment are
+  unchanged. **Issue:** #199.
+- [x] **9.161** Pin `run_blocks` boundary behaviour in `scripts/check_action.py:87`. Done-when:
+  `tests/test_scripts_check_actionpy_run_blocks.py` calls `run_blocks()` with a next-step
+  boundary and with a representative inline `run:` body, asserting the returned line numbers
+  and bodies. Production code, escaping, and the hidden state comment are unchanged. **Issue:** #200.
+- [x] **9.162** Pin `step_spans` boundary behaviour in `scripts/check_action.py:121`. Done-when:
+  `tests/test_scripts_check_actionpy_step_spans.py` calls `step_spans()` with a next-step
+  boundary and with a representative single-step body, asserting the returned line numbers and
+  bodies. Production code, escaping, and the hidden state comment are unchanged. **Issue:** #201.
+- [x] **9.163** Pin `step_env_names` boundary behaviour in `scripts/check_action.py:132`. Done-when:
+  `tests/test_scripts_check_actionpy_step_env_names.py` calls `step_env_names()` with an `env:`
+  mapping ending at the next non-env line and with representative mappings, asserting only input
+  references bound through `env:` are returned. Production code, escaping, and the hidden state
+  comment are unchanged. **Issue:** #202.
+- [x] **9.164** Hold the site spec table and the example workflow to `action.yml`. Done-when:
+  `tests/test_site_spec_table.py` parses the spec-table rows and the indented `inputs:` block,
+  compares names, requirement badges and defaults, checks every `with:` key in
+  `example/workflow.yml` is documented, and fixes the `config` default cell to
+  `.posture/gauge.toml`. **Issue:** #138.
+- [x] **9.165** Require a roadmap changelog row when a task checkbox moves. Done-when:
+  `scripts/check_roadmap_touched.sh` fails when the diff contains a changed `- [ ]`, `- [x]` or
+  `- [~]` task line and no added `| YYYY-MM-DD |` row, while a documentation-only bump and a
+  task change with a row still pass; `tests/test_roadmap_changelog_row.py` covers both shapes
+  in a scratch repository. **Issue:** #139.
+- [x] **9.166** Map every in-scope `SECURITY.md` bullet to the tests that prove it. Done-when:
+  `tests/test_security_claims.py` holds one row per in-scope bullet with claim text, test ids
+  and fixtures, resolves every id through `unittest.defaultTestLoader`, and holds the
+  `SECURITY.md` case count to the distinct test ids in the table. **Issue:** #140.
+- [x] **9.167** Hold the report contract table to the renderer's behaviour. Done-when:
+  `tests/test_contract_table.py` parses the `ARCHITECTURE.md` section 2 table, proves each
+  refused path exits 2 when removed, proves each display-only path renders its documented
+  empty, zero or `(none)` value, and proves the not-load-bearing paths leave the body
+  unchanged. **Issue:** #141.
+- [x] **9.168** Hold the exit-3 probe's `config:` value in `self-check.yml` to `PROBE_POLICY`, in `tests/test_workflows_probe_fixture.py`. **Issue:** #112.
+
+- [x] **9.169** Record the step that justifies each workflow permission in `tests/test_workflows_least_privilege.py`; `pull_request` workflows hold no write scope. **Issue:** #114.
+
+- [x] **9.170** Pin `roadmap-check.yml` to the exact map `contents: read` in `tests/test_workflows_roadmap_permissions.py`. **Issue:** #116.
+
+- [x] **9.171** Add the manual `gauge-matrix.yml`, running the pinned and a candidate Gauge commit side by side, held by `tests/test_workflows_gauge_matrix.py`. **Issue:** #118.
 
 - [x] **9.128** Put the ROADMAP changelog back in date order and keep it there. Done-when: section 8 rows are non-increasing by date with existing intra-date order left alone, the stray blank line inside the changelog table is gone, and `tests/test_roadmap_changelog_order.py` extracts only section 8, collects every `| YYYY-MM-DD |` row across blank lines, and names both row dates when order breaks. **Issue:** #142.
 - [x] **9.129** Hold the mypy target list to the scripts tree. Done-when: `scripts/sync_readme.py` and `scripts/lock_dev_requirements.py` appear in the explicit `pyproject.toml` mypy files list, `mypy` succeeds on the expanded list, and `tests/test_mypy_targets.py` fails when a script is added to the tree and not the list and when a listed file is deleted. **Issue:** #143.
@@ -1154,11 +1298,7 @@ Original scope for **9.6** (completed below): The Scorecard gaps this repository
 
 - [x] **9.139** Document the nonzero exits where the operator reads them. Done-when: `ARCHITECTURE.md` section 7 carries one row per exit code `action.yml` declares; `tests/test_docs_exit_codes.py` checks the code set, that every named script exists, and that code 0 has no failure words. **Issue:** #122.
 
-- [x] **9.144** Compare the README's short watch step with the worked example. Done-when: `tests/test_example_parity.py` extracts the `with:` keys and values under the watch step from `README.md` and `example/workflow.yml` and asserts every README key exists in the example with the same value; it asserts each `uses:` reference the two files share is byte-identical, including the checkout pin and the placeholder action ref; it fails when `fail-on` is renamed in the example only and when the README checkout pin changes alone. **Issue:** #149.
-
-- [x] **9.145** Point the site builder's Gauge default at the commit this repository pins. Done-when: the value at `site/index.html:261` and the fallback at `site/assets/site.js:16` are both `da656733fff839d5cf20f795460f4365a7254257`, equal each other and equal the `gauge-ref` in `example/workflow.yml`; `tests/test_site_default_ref.py` asserts both are 40 lowercase hex, equal each other, equal the `gauge-ref` in `example/workflow.yml`, and that no `e6f47b2` remains anywhere under `site/`. **Issue:** #147.
-
-- [x] **9.146** Compute the README metrics rule and dependency counts instead of typing them. Done-when: `generate_metrics_table` takes a rule count and a dependency count and both rows are built from them; the rule count is read from the README rule table and the badge rules message uses the same number; the dependency count scans `scripts/*.py` imports against `sys.stdlib_module_names` and is zero today; `tests/test_metrics_table_facts.py` feeds a five-row rule table in a temp copy and asserts the row says "5 active rules", and that a mismatch makes `sync(check=True)` return False. **Issue:** #146.
+- [x] **9.172** Hold the `CONTRIBUTING.md` checks block to every workflow script gate. Done-when: the block lists `python3 scripts/check_action.py` and `python3 scripts/sync_readme.py --check`, each with a one-line reason, beside the five existing commands; `tests/test_contributing_gates.py` extracts the bash block, reads every `run:` command in `.github/workflows/*.yml` that invokes a path under `scripts/`, and fails when either command is deleted or a workflow gains a new `scripts/` invocation. **Issue:** #148.
 
 ## 6. Gates
 
@@ -1225,7 +1365,7 @@ Original scope for **9.6** (completed below): The Scorecard gaps this repository
 | 1 | The action | 11 | 11 | 100% |
 | 2 | Public shape | 12 | 13 | 92% |
 | 3 | Real use | 8 | 8 | 100% |
-| 9 (backlog) | Backlog, not scheduled | 145 | 145 | 100% |
+| 9 (backlog) | Backlog, not scheduled | 171 | 171 | 100% |
 | **All phases** | **Readiness total** | **38** | **39** | **97%** |
 | Gates | G1 to G5 | 4 | 5 | 80% |
 <!-- PROGRESS:END -->
@@ -1234,6 +1374,16 @@ Original scope for **9.6** (completed below): The Scorecard gaps this repository
 
 | Date (UTC) | Change | Tasks |
 | --- | --- | --- |
+| 2026-12-22T23:36Z | Close #148: add one-line reasons for `python3 scripts/check_action.py` and `python3 scripts/sync_readme.py --check` to the `CONTRIBUTING.md` checks block, and add `tests/test_contributing_gates.py` to compare the block against every workflow `run:` command that invokes a path under `scripts/`. Regenerate progress and README metrics. | 9.172 |
+| 2026-12-22T16:13Z | Close #138-#141: add `tests/test_site_spec_table.py` and correct the site `config` default to `.posture/gauge.toml`; require a changelog row in `scripts/check_roadmap_touched.sh` when a task checkbox moves; add the `SECURITY.md` in-scope claims matrix and count; add `tests/test_contract_table.py` for the `ARCHITECTURE.md` contract table; regenerate progress and README metrics. | 9.164, 9.165, 9.166, 9.167 |
+| 2026-12-22T16:11Z | Add focused boundary and representative unit tests for `check_action.step_env_names` (#202), proving an `env:` mapping stops at its next non-env line and collects input references from representative mappings. No production code, escaping, or hidden state comment changes; regenerate the progress table and README metrics. | 9.163 |
+| 2026-12-22T16:08Z | Add focused boundary and representative unit tests for `check_action.step_spans` (#201), proving a new `name:` or `uses:` item ends the previous step and a representative body remains intact through end of input. No production code, escaping, or hidden state comment changes; regenerate the progress table and README metrics. | 9.162 |
+| 2026-12-22T16:06Z | Add focused boundary and representative unit tests for `check_action.run_blocks` (#200), proving a block scalar ends at the next step and an inline `run:` remains intact through end of input. No production code, escaping, or hidden state comment changes; regenerate the progress table and README metrics. | 9.161 |
+| 2026-12-22T16:03Z | Add focused boundary and representative unit tests for `check_action.ends_body` (#199), proving same-level YAML keys and step items end a `run:` body while a more-indented shell line remains inside it. No production code, escaping, or hidden state comment changes; regenerate the progress table and README metrics. | 9.160 |
+| 2026-12-22T15:49Z | Close the four contract guards: `tests/test_workflow_pins.py` walks every workflow and the example for full-sha pins with release comments, `watch.yml` keys its concurrency group and title bindings by a new `title` dispatch input with the default fallback, `tests/test_action_outputs_contract.py` pins the four core outputs and their steps plus the shipped `sarif-path`, and `tests/test_sync_state_contract.py` pins `BODY_LIMIT`, `MARKER_PREFIX` and all three `fit_body` returns. Regenerate progress, README metrics and the test badge. | 9.156, 9.157, 9.158, 9.159 |
+| 2026-12-22T12:00Z | Pin `RUN_BLOCK`, `RUN_INLINE`, `SHELL_KEY` and `USING_KEY` boundary behaviour in `scripts/check_action.py` with four focused stdlib-only test modules (#191-#194). Production code, renderer escaping and the hidden state comment are unchanged; regenerate the progress table and README metrics for 1185 tests. | 9.148, 9.149, 9.150, 9.151 |
+| 2026-12-22T05:00Z | Add focused boundary tests for the four remaining `check_action` detection patterns: `INPUT_REF` (#187), `STEP_ID` (#188), `STEP_START` (#189) and `RUN_ANY` (#190). Each module calls the pattern with strings only, never the network, and pins the boundary on both sides plus a representative non-boundary input so a loosened or tightened pattern fails here before a consumer sees it. No production code, renderer escaping or hidden state comment change; regenerate the progress table and README metrics for 1187 tests. | 9.144, 9.145, 9.146, 9.147 |
+| 2026-12-20T14:00Z | Add workflow tests for the probe fixture, least privilege and the roadmap gate, and the manual `gauge-matrix.yml` workflow. | 9.160, 9.161, 9.162, 9.163 |
 | 2026-12-19T20:00Z | Merge upstream #285-#288 (exit code table, site input interface, README case count guard, CONTRIBUTING checks list) with the four integrity guards for #134-#137. Renumber those four rows to 9.140-9.143, complete upstream rows 9.136-9.139 with Done-when text and **Issue:** markers, regenerate progress, and update README metrics and badge data to 1129 tests. | 9.136, 9.137, 9.138, 9.139, 9.140, 9.141, 9.142, 9.143 |
 | 2026-12-19T19:00Z | Merge upstream #280-#284 (changelog order, mypy targets, tool version claims, gate labels, SHA_PIN tests, README marker guard, site builder pins, Wave packet claims) with the four integrity guards for #134-#137. Renumber those four rows to 9.136-9.139, complete upstream rows 9.132-9.135 with Done-when text and **Issue:** markers, regenerate progress, and update README metrics and badge data to 1118 tests. | 9.132, 9.133, 9.134, 9.135, 9.136, 9.137, 9.138, 9.139 |
 | 2026-12-19T17:31Z | Merge upstream #203 tests and retain its task 9.122. Move the formerly duplicated boolean-input task to 9.123 and this PR tasks to 9.124–9.127, then regenerate progress and README metrics. | 9.123, 9.124, 9.125, 9.126, 9.127 |
