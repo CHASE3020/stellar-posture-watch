@@ -42,15 +42,7 @@ def make_readme(rule_rows: int = 4, metric_rules: int | None = None) -> str:
     if metric_rules is None:
         metric_rules = rule_rows
     table = sync_readme.generate_metrics_table(COUNT, metric_rules, 0)
-    return (
-        "# Title\n\n"
-        "before\n\n"
-        + rule_block(rule_rows)
-        + "\n"
-        + table
-        + "\n"
-        + "after\n"
-    )
+    return "# Title\n\nbefore\n\n" + rule_block(rule_rows) + "\n" + table + "\n" + "after\n"
 
 
 class TestMetricsTableFacts(unittest.TestCase):
@@ -96,7 +88,7 @@ class TestMetricsTableFacts(unittest.TestCase):
     def test_a_synced_readme_with_five_rules_says_five_active_rules(self) -> None:
         self.readme.write_text(make_readme(5, 5), encoding="utf-8", newline="")
         self.assertTrue(self.run_sync(check=False))  # create the badges first
-        self.assertTrue(self.run_sync(check=True))   # now clean
+        self.assertTrue(self.run_sync(check=True))  # now clean
         table = sync_readme.generate_metrics_table(COUNT, 5, 0)
         self.assertIn("**5 active rules**", table)
 

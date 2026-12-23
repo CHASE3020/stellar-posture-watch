@@ -27,13 +27,9 @@ GAUGE_REF = re.compile(r"^\s*gauge-ref:\s*([0-9a-f]{40})\s*$", re.MULTILINE)
 
 def builder_default() -> str:
     source = INDEX.read_text(encoding="utf-8")
-    match = re.search(
-        r'<input[^>]*id="builder-ref"[^>]*value="([0-9a-f]{40})"', source
-    )
+    match = re.search(r'<input[^>]*id="builder-ref"[^>]*value="([0-9a-f]{40})"', source)
     if match is None:
-        raise AssertionError(
-            "site/index.html has no builder-ref input carrying a 40-hex value"
-        )
+        raise AssertionError("site/index.html has no builder-ref input carrying a 40-hex value")
     return match.group(1)
 
 
@@ -48,9 +44,7 @@ def site_fallback() -> str:
 def pinned_gauge_ref() -> str:
     matches = GAUGE_REF.findall(EXAMPLE.read_text(encoding="utf-8"))
     if len(matches) != 1:
-        raise AssertionError(
-            f"example/workflow.yml has {len(matches)} gauge-ref values: {matches}"
-        )
+        raise AssertionError(f"example/workflow.yml has {len(matches)} gauge-ref values: {matches}")
     return matches[0]
 
 

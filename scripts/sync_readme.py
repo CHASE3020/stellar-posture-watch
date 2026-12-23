@@ -73,17 +73,14 @@ def count_dependencies() -> int:
                     root = alias.name.partition(".")[0]
                     if root not in sys.stdlib_module_names:
                         non_stdlib.add(root)
-            elif isinstance(node, ast.ImportFrom):
-                if node.level == 0 and node.module:
-                    root = node.module.partition(".")[0]
-                    if root not in sys.stdlib_module_names:
-                        non_stdlib.add(root)
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                root = node.module.partition(".")[0]
+                if root not in sys.stdlib_module_names:
+                    non_stdlib.add(root)
     return len(non_stdlib)
 
 
-def generate_metrics_table(
-    test_count: int, rule_count: int, dependency_count: int
-) -> str:
+def generate_metrics_table(test_count: int, rule_count: int, dependency_count: int) -> str:
     return (
         f"{METRICS_START}\n"
         "| Indicator | Value | Source |\n"

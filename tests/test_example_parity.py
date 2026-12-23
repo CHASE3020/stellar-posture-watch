@@ -77,8 +77,7 @@ def input_problems(readme_text: str, example_text: str) -> list[str]:
     for key, value in readme.items():
         if example.get(key) != value:
             problems.append(
-                f"README passes {key}={value!r} but example/workflow.yml has "
-                f"{example.get(key)!r}"
+                f"README passes {key}={value!r} but example/workflow.yml has {example.get(key)!r}"
             )
     return problems
 
@@ -119,11 +118,9 @@ class TestExampleParity(unittest.TestCase):
             "    with:\n"
             "      gauge-ref: x\n"
             "      fail-on: warn\n"
-            "      break-build: \"false\"\n"
+            '      break-build: "false"\n'
         )
-        self.assertEqual(
-            watch_inputs(readme), {"gauge-ref": "x", "fail-on": "warn"}
-        )
+        self.assertEqual(watch_inputs(readme), {"gauge-ref": "x", "fail-on": "warn"})
         self.assertEqual(
             watch_inputs(example),
             {"gauge-ref": "x", "fail-on": "warn", "break-build": '"false"'},
