@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The site builder's pinned Gauge commit must be a commit this repository actually pins (issue #147).
+"""The site builder's pinned Gauge commit must be a commit this repository
+actually pins (issue #147).
 
 `site/index.html:261` is the builder's Gauge input default and `site/assets/site.js:16` is its
 fallback when the input is empty. Both must be the 40-character lowercase hex sha the repository
